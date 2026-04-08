@@ -41,19 +41,28 @@ addbtn.addEventListener('click',(e)=> {
     overlay.style.display = 'block';
 })
 
-
+// RENDER LIST
+function renderList() {
+    list.innerHTML = '';
+    listArray.forEach((item, index) => {
+        list.innerHTML += `
+        <li data-index="${index}">
+        <span><input type= 'checkbox' class='done'>${item}</span>
+        <button class='del'>X</button>
+        </li>`;
+    })
+}
 submit.addEventListener('click',() => {
    
     let val= task.value;
 
     if (val.trim() != '') {
-             listArray.push(task.value);
+     listArray.push(task.value);
     task.value ='' ;
     console.log(listArray);
     
-     list.innerHTML += `<li id = '${i}'><span><input type = 'checkbox' class ='done'></input>${listArray[i]}</span><button class = 'del' >X</button></li>`; 
-      i++ ;
       saveTasks();
+      renderList();
     }
 
      inputPage.style.display = 'none';
@@ -66,7 +75,7 @@ submit.addEventListener('click',() => {
         if (e.target.classList.contains('del')) {
             const li = e.target.parentElement;
             const id = li.id;
-            listArray.splice(index,1);
+            listArray.splice(id,1);
             li.remove(); 
             saveTasks();       
         }

@@ -82,8 +82,10 @@ input {
    opacity: 100;
 }
 
-.task {
+#task {
     min-height:70% ;
+    width: 100%;
+    border:none;
 }
 
 .overlay {
