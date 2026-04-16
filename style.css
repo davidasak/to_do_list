@@ -21,6 +21,24 @@ li {
     display: flex;
     justify-content: space-between;
     border-bottom:3px solid rgb(153, 110, 153);
+    width: 100vw;
+    flex-wrap: wrap;
+    
+}
+
+.task-item{
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-width: 0; /* 🔥 THIS is the magic fix */
+}
+
+.content {
+    min-width: 0;
+    overflow-wrap: break-word;
+    max-width: 95%;
+    word-break: break-word;
+    white-space: normal;
 }
 
 .input {
@@ -79,6 +97,7 @@ input {
    border-radius: 50%;
     background-color: plum;
    border: none; 
+   flex-shrink: 0;
    opacity: 100;
 }
 
@@ -99,3 +118,9 @@ input {
     background-color: black;
     opacity: 50%;
 }
+
+
+/* 
+body {
+    overflow-x: hidden;
+} */

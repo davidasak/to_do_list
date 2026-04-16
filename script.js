@@ -1,100 +1,102 @@
 const list = document.getElementById('list');
 const addbtn = document.getElementById('add');
-const task = document.getElementById('task')
+const task = document.getElementById('task');
 const submit = document.getElementById('submit');
 const inputPage = document.getElementById('input');
 const deleteall = document.getElementById('deleteall');
-let pageon = '';
 const overlay = document.getElementById('overlay');
-let listArray = [];
-let i = 0;
 
-/* LOAD EXISTING TASKS ON THE PAGE*/
-window.addEventListener ('DOMContentLoaded', ()=> {
+let listArray = [];
+
+/* LOAD EXISTING TASKS */
+window.addEventListener('DOMContentLoaded', () => {
     const saved = JSON.parse(localStorage.getItem('todolist')) || [];
     listArray = saved;
-    listArray.forEach((item,index) => {
-       list.innerHTML += `<li id = '${index}'><span><input type = 'checkbox' class ='done'></input>${item}</span><button class = 'del' >X</button></li>`;  
-    });
-   i =  listArray.length;
+    renderList();
 });
 
-/* SAVE TASK */
+/* SAVE TASKS */
 function saveTasks() {
-    localStorage.setItem('todolist',JSON.stringify(listArray));
+    localStorage.setItem('todolist', JSON.stringify(listArray));
 }
-              
-window.addEventListener('click',event => {
-    if (!inputPage.contains(event.target)) {
-      inputPage.style.display = 'none'; 
-    pageon = false;
-     console.log(pageon)  
-  overlay.style.display = 'none'; 
-       }                  
-    }               
-    )
-        
-addbtn.addEventListener('click',(e)=> {
-    inputPage.style.display = 'block';
-    e.stopPropagation();
-    pageon = true;
-    overlay.style.display = 'block';
-})
 
-// RENDER LIST
+/* SHOW INPUT */
+addbtn.addEventListener('click', (e) => {
+    inputPage.style.display = 'block';
+    overlay.style.display = 'block';
+    e.stopPropagation();
+});
+
+/* CLOSE INPUT WHEN CLICKING OUTSIDE */
+window.addEventListener('click', (event) => {
+    if (!inputPage.contains(event.target) && event.target !== addbtn) {
+        inputPage.style.display = 'none';
+        overlay.style.display = 'none';
+    }
+});
+
+/* RENDER LIST */
 function renderList() {
     list.innerHTML = '';
+
     listArray.forEach((item, index) => {
         list.innerHTML += `
         <li data-index="${index}">
-        <span><input type= 'checkbox' class='done'>${item}</span>
-        <button class='del'>X</button>
+            <div class="task-item">
+                <input type="checkbox" class="done">
+                <div class="content">${item}</div>
+            </div>
+            <button class="del">X</button>
         </li>`;
-    })
+    });
 }
-submit.addEventListener('click',() => {
-   
-    let val= task.value;
 
-    if (val.trim() != '') {
-     listArray.push(task.value);
-    task.value ='' ;
-    console.log(listArray);
-    
-      saveTasks();
-      renderList();
+/* ADD TASK */
+submit.addEventListener('click', () => {
+    let val = task.value;
+
+    if (val.trim() !== '') {
+        listArray.push(val.trim());
+        task.value = '';
+
+        saveTasks();
+        renderList();
     }
 
-     inputPage.style.display = 'none';
-    pageon = false;
-   
+    inputPage.style.display = 'none';
     overlay.style.display = 'none';
-})
+});
 
-    list.addEventListener('click',e => {
-        if (e.target.classList.contains('del')) {
-            const li = e.target.parentElement;
-            const id = li.id;
-            listArray.splice(id,1);
-            li.remove(); 
-            saveTasks();       
-        }
-    })
+/* DELETE TASK */
+list.addEventListener('click', (e) => {
+    if (e.target.classList.contains('del')) {
+        const li = e.target.closest('li');
+        const index = li.dataset.index;
 
-deleteall.addEventListener('click',()=> {
+        listArray.splice(index, 1);
+        saveTasks();
+        renderList();
+    }
+});
+
+/* DELETE ALL */
+deleteall.addEventListener('click', () => {
     listArray = [];
-    list.textContent ='';
-    i = 0 ;
     localStorage.removeItem('todolist');
-    
-})
+    renderList();
+});
 
-  list.addEventListener('change',e => {
-    const li = e.target.closest('li');
+/* CHECKBOX EFFECT */
+list.addEventListener('change', (e) => {
+    if (e.target.classList.contains('done')) {
+        const li = e.target.closest('li');
+
         if (e.target.checked) {
-    li.style.opacity = '50%';      
-        } else {li.style.opacity = '100%'; }
-    })
-    
-    
-       
+            li.style.opacity = '0.5';
+            li.querySelector('.content').style.textDecoration = 'line-through';
+        } else {
+            li.style.opacity = '1';
+            li.querySelector('.content').style.textDecoration = 'none';
+        }
+    }
+});
